@@ -267,3 +267,34 @@
 .bm-hidden {
     display: none;
 }
+
+.bm-row--top {
+    align-items: flex-start;
+}
+
+.bm-wrap {
+    white-space: normal;
+}
+
+.bm-change-notes {
+    min-height: 54px;
+}
+
+.bm-progress {
+    height: 6px;
+    margin-top: 8px;
+    border-radius: 3px;
+    background-color: rgba(127, 127, 127, 0.25);
+    overflow: hidden;
+}
+
+.bm-progress__fill {
+    height: 100%;
+    width: 0;
+    border-radius: 3px;
+    background-color: #7B5CFF;
+}
+
+.bm-status--warning {
+    color: #D29922;
+}

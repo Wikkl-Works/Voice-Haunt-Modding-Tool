@@ -4,7 +4,10 @@ Make your own maps for Voice Haunt.
 
 ## Requirements
 
-- Unity **6000.3.10f1** (other versions can't be loaded by the game)
+- Unity **6000.3.10f1** (maps built with other versions can't be loaded by the game)
+  - [Download Unity 6000.3.10f1](https://unity.com/releases/editor/whats-new/6000.3.10): click **Install** to install it with Unity Hub.
+  - Or paste this link into your browser to open it in Unity Hub directly: `unityhub://6000.3.10f1/e35f0c77bd8e`
+  - On macOS or Linux, also add the **Windows Build Support (Mono)** module: maps are built for Windows.
 - Universal Render Pipeline **17.3.0**
 - Addressables **2.9.1** (installed automatically with this package)
 
@@ -28,12 +31,12 @@ Requires [Git](https://git-scm.com/) on your PATH. In **Window → Package Manag
 https://github.com/Wikkl-Works/Voice-Haunt-Modding-Tool.git
 ```
 
-Add `#v0.1.0` to the end to install a specific version.
+Add `#v0.2.0` to the end to install a specific version.
 
 ## Making a map
 
 1. Build your level in a scene as usual.
-2. Add a **Map Info** component (Add Component → Voice Haunt → Map Info) to one object and fill in the title, author and preview image.
+2. Add a **Map Info** component (Add Component → Voice Haunt → Map Info) to one object and fill in the title, description and preview image. Steam shows you as the map's author; add co-authors as contributors on the map's Workshop page.
 3. Add **Map Spawn Point** components where players should spawn. The blue arrow is the direction they face.
 4. Add a **Hauntable Prop** component to every object ghosts can haunt and give it one or more sounds. Each round one of them is picked; a ghost haunting the prop has to imitate it.
    - The prop needs a collider so players can shoot and enter it. Without one, the game adds a box around it.
@@ -43,7 +46,7 @@ Add `#v0.1.0` to the end to install a specific version.
 
 Open **Voice Haunt → Build Map** with your map scene open. The window walks you through three steps:
 
-1. **Map details**: the title, author, description, preview image and player count from your Map Info.
+1. **Map details**: the title, description, preview image and player count from your Map Info.
 2. **Checks**: everything the game needs, with **Select** to find the object and **Fix** buttons where the SDK can fix it for you. Errors block the build; warnings don't.
 3. **Build**: builds the map for Windows (64-bit) into the output folder (`MapBuilds/<map id>` in your project by default).
 
@@ -54,6 +57,15 @@ The output folder holds everything the game needs:
 - `StandaloneWindows64/`: the map's content
 
 The SDK sets up Addressables for you; you don't need to change any Addressables settings.
+
+## Uploading to the Steam Workshop
+
+Step 4 of the Build Map window uploads your last build to the Steam Workshop.
+
+- It needs [Steamworks.NET](https://steamworks.github.io/) in your project. If it's missing, step 4 has an **Install Steamworks.NET** button.
+- Steam must be running, and you must be logged in with an account that has Voice Haunt.
+- The first upload creates a Workshop item; it's **Private** by default, so you can test it first. Later uploads update the same item.
+- Steam may ask you to accept the Steam Workshop agreement before your map becomes visible; step 4 shows a button for it when needed.
 
 ## Rules
 

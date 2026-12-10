@@ -11,8 +11,10 @@ namespace VoiceHunt.Modding
         [Tooltip("Identifies this map, also on the Workshop. Generated automatically; keep it the same between updates of the map.")]
         [HideInInspector] public string id;
 
+        [Tooltip("The map's Steam Workshop item, set by its first upload. 0 when it isn't uploaded yet.")]
+        [HideInInspector] public ulong workshopId;
+
         public string title;
-        public string author;
         [TextArea(2, 6)] public string description;
         [Tooltip("Shown in the map list and on the loading screen.")]
         public Texture2D previewImage;

@@ -5,7 +5,8 @@
         "VoiceHunt.Modding",
         "Unity.Addressables",
         "Unity.Addressables.Editor",
-        "Unity.ResourceManager"
+        "Unity.ResourceManager",
+        "com.rlabrecque.steamworks.net"
     ],
     "includePlatforms": [
         "Editor"
@@ -16,6 +17,12 @@
     "precompiledReferences": [],
     "autoReferenced": true,
     "defineConstraints": [],
-    "versionDefines": [],
+    "versionDefines": [
+        {
+            "name": "com.rlabrecque.steamworks.net",
+            "expression": "",
+            "define": "VOICEHAUNT_STEAMWORKS"
+        }
+    ],
     "noEngineReferences": false
 }

@@ -45,6 +45,7 @@ namespace VoiceHunt.Modding.EditorTools
         private const string RuntimeLoadPath = "{VoiceHunt.Modding.ModPaths.Root}/[BuildTarget]";
         private const string CatalogName = "map";
         private const int PreviewMaxWidth = 1024;
+        public const string BuildLogFileName = "build-log.txt";
 
         public static string ProjectRoot => Path.GetDirectoryName(Application.dataPath);
 
@@ -55,6 +56,83 @@ namespace VoiceHunt.Modding.EditorTools
         public static string SceneAddress(MapInfo mapInfo) => $"{mapInfo.id}/scene";
 
         public static MapBuildResult Build(MapSceneInfo info, string outputFolder)
+        {
+            // Everything logged during the build goes to build-log.txt in the output folder, and the first error into the result
+            var log = new StringBuilder();
+            string firstError = null;
+            void OnLog(string message, string stackTrace, LogType type)
+            {
+                if (type == LogType.Log)
+                    return;
+                lock (log)
+                {
+                    log.AppendLine($"[{type}] {message}");
+                    if (!string.IsNullOrWhiteSpace(stackTrace))
+                        log.AppendLine(stackTrace.TrimEnd());
+                    log.AppendLine();
+                }
+                if (firstError == null && type is LogType.Error or LogType.Exception or LogType.Assert)
+                    firstError = message;
+            }
+
+            // Addressables catches its own exceptions and only logs their message: record where each one was thrown
+            var thrown = 0;
+            void OnFirstChanceException(object sender, System.Runtime.ExceptionServices.FirstChanceExceptionEventArgs args)
+            {
+                if (args.Exception is not (NullReferenceException or ArgumentException or InvalidOperationException or KeyNotFoundException or IndexOutOfRangeException))
+                    return;
+                var stack = new StackTrace(1, true).ToString().TrimEnd();
+                lock (log)
+                {
+                    if (thrown++ > 20)
+                        return;
+                    log.AppendLine($"[Thrown] {args.Exception.GetType().Name}: {args.Exception.Message}");
+                    log.AppendLine(stack);
+                    log.AppendLine();
+                }
+            }
+
+            MapBuildResult result;
+            Application.logMessageReceived += OnLog;
+            AppDomain.CurrentDomain.FirstChanceException += OnFirstChanceException;
+            try
+            {
+                result = BuildInternal(info, outputFolder);
+            }
+            catch (Exception e)
+            {
+                OnLog(e.Message, e.StackTrace, LogType.Exception);
+                result = MapBuildResult.Failed($"Build failed: {e.Message}");
+            }
+            finally
+            {
+                Application.logMessageReceived -= OnLog;
+                AppDomain.CurrentDomain.FirstChanceException -= OnFirstChanceException;
+            }
+
+            if (!result.Success && firstError != null && !result.Error.Contains(firstError))
+                result.Error += $"\nFirst error: {firstError}";
+
+            try
+            {
+                if (!string.IsNullOrWhiteSpace(outputFolder) && Directory.Exists(outputFolder))
+                {
+                    var logPath = Path.Combine(outputFolder, BuildLogFileName);
+                    if (log.Length > 0)
+                        File.WriteAllText(logPath, $"{DateTime.Now:yyyy-MM-dd HH:mm:ss}  {(result.Success ? "Succeeded" : "Failed: " + result.Error)}\n\n{log}");
+                    else
+                        File.Delete(logPath);
+                }
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning($"[Voice Haunt] Couldn't write the build log: {e.Message}");
+            }
+
+            return result;
+        }
+
+        private static MapBuildResult BuildInternal(MapSceneInfo info, string outputFolder)
         {
             var stopwatch = Stopwatch.StartNew();
             var mapInfo = info.MapInfo;
@@ -85,11 +163,17 @@ namespace VoiceHunt.Modding.EditorTools
             }
 
             var settings = AddressableAssetSettingsDefaultObject.GetSettings(true);
-            var restore = ExcludeOtherGroups(settings, GroupName(mapInfo));
+            var restoreContentState = SnapshotContentState(settings);
+            var restoreSettings = SnapshotSettings(settings);
+            var restoreGroups = ExcludeOtherGroups(settings, GroupName(mapInfo));
             try
             {
                 ConfigureSettings(settings, mapInfo, outputFolder);
-                ConfigureGroup(settings, info);
+                var group = ConfigureGroup(settings, info);
+
+                // The shared shader and script bundles go to the default group's build path, so make that this map's group
+                settings.DefaultGroup = group;
+
                 EditorUtility.SetDirty(settings);
                 AssetDatabase.SaveAssets();
 
@@ -104,16 +188,21 @@ namespace VoiceHunt.Modding.EditorTools
             }
             finally
             {
-                restore();
+                // Put the project's Addressables settings back and remove the map's group, so building a map never changes
+                // the project (nothing to commit) or how it builds. The map's scene and Map Info hold everything needed.
+                restoreGroups();
+                restoreSettings();
+                RemoveTemporaryAssets(settings, GroupName(mapInfo));
+                restoreContentState();
                 EditorUtility.SetDirty(settings);
                 AssetDatabase.SaveAssets();
             }
 
             var catalog = Directory.Exists(platformFolder)
-                ? Directory.GetFiles(platformFolder, $"catalog_{CatalogName}.*").FirstOrDefault(path => path.EndsWith(".json") || path.EndsWith(".bin"))
+                ? Directory.GetFiles(platformFolder, $"catalog_{CatalogName}.*").FirstOrDefault(path => path.EndsWith(".bin") || path.EndsWith(".json"))
                 : null;
             if (catalog == null)
-                return MapBuildResult.Failed($"The build finished, but no catalog was written to {platformFolder}.");
+                return MapBuildResult.Failed($"The build finished, but no catalog was written to {platformFolder}. Check the Console for Addressables errors.");
 
             var files = Directory.GetFiles(platformFolder, "*", SearchOption.AllDirectories);
             var sizeBytes = files.Sum(file => new FileInfo(file).Length);
@@ -122,7 +211,6 @@ namespace VoiceHunt.Modding.EditorTools
             {
                 id = mapInfo.id,
                 title = mapInfo.title,
-                author = mapInfo.author,
                 description = mapInfo.description,
                 minPlayers = mapInfo.minPlayers,
                 maxPlayers = mapInfo.maxPlayers,
@@ -186,7 +274,6 @@ namespace VoiceHunt.Modding.EditorTools
             settings.BuildRemoteCatalog = true;
             settings.RemoteCatalogBuildPath.SetVariableByName(settings, BuildPathVariable);
             settings.RemoteCatalogLoadPath.SetVariableByName(settings, LoadPathVariable);
-            settings.EnableJsonCatalog = true;
             settings.OverridePlayerVersion = CatalogName;
 
             // Unique names per map, so two maps (or a map and the game) never ship bundles with the same name
@@ -197,7 +284,7 @@ namespace VoiceHunt.Modding.EditorTools
             settings.MonoScriptBundleCustomNaming = prefix;
         }
 
-        private static void ConfigureGroup(AddressableAssetSettings settings, MapSceneInfo info)
+        private static AddressableAssetGroup ConfigureGroup(AddressableAssetSettings settings, MapSceneInfo info)
         {
             var mapInfo = info.MapInfo;
             var groupName = GroupName(mapInfo);
@@ -214,12 +301,117 @@ namespace VoiceHunt.Modding.EditorTools
             schema.UseAssetBundleCrc = true;
 
             // Only the map scene; everything it uses comes along as a dependency
-            foreach (var entry in group.entries.ToList())
-                group.RemoveAssetEntry(entry, false);
-
             var sceneGuid = AssetDatabase.AssetPathToGUID(info.Scene.path);
-            var sceneEntry = settings.CreateOrMoveEntry(sceneGuid, group, false, false);
-            sceneEntry.address = SceneAddress(mapInfo);
+            foreach (var entry in group.entries.Where(entry => entry.guid != sceneGuid).ToList())
+                group.RemoveAssetEntry(entry);
+
+            var sceneEntry = settings.CreateOrMoveEntry(sceneGuid, group);
+            sceneEntry.SetAddress(SceneAddress(mapInfo));
+            return group;
+        }
+
+        private static void RemoveTemporaryAssets(AddressableAssetSettings settings, string groupName)
+        {
+            var group = settings.FindGroup(groupName);
+            if (group != null)
+                settings.RemoveGroup(group);
+
+            foreach (var variable in new[] { BuildPathVariable, LoadPathVariable })
+            {
+                var data = settings.profileSettings.GetProfileDataByName(variable);
+                if (data != null)
+                    settings.profileSettings.RemoveValue(data.Id);
+            }
+        }
+
+        /// <summary>
+        /// Addressables rewrites the project's content state file on every build; returns how to put back the project's own
+        /// (or remove it when the project had none).
+        /// </summary>
+        private static Action SnapshotContentState(AddressableAssetSettings settings)
+        {
+            string path;
+            try
+            {
+                path = ContentUpdateScript.GetContentStateDataPath(false, settings);
+            }
+            catch (Exception)
+            {
+                return () => { };
+            }
+            if (string.IsNullOrEmpty(path))
+                return () => { };
+
+            var fullPath = Path.GetFullPath(path);
+            var folder = Path.GetDirectoryName(fullPath);
+            var folderExisted = Directory.Exists(folder);
+            var backup = File.Exists(fullPath) ? File.ReadAllBytes(fullPath) : null;
+
+            return () =>
+            {
+                try
+                {
+                    if (backup != null)
+                    {
+                        File.WriteAllBytes(fullPath, backup);
+                        return;
+                    }
+
+                    var assetPath = ToAssetPath(fullPath);
+                    if (assetPath != null)
+                        AssetDatabase.DeleteAsset(assetPath);
+                    else
+                        File.Delete(fullPath);
+
+                    if (!folderExisted && Directory.Exists(folder) && !Directory.EnumerateFileSystemEntries(folder).Any())
+                    {
+                        var folderAssetPath = ToAssetPath(folder);
+                        if (folderAssetPath != null)
+                            AssetDatabase.DeleteAsset(folderAssetPath);
+                        else
+                            Directory.Delete(folder);
+                    }
+                }
+                catch (Exception e)
+                {
+                    Debug.LogWarning($"[Voice Haunt] Couldn't restore {fullPath}: {e.Message}");
+                }
+            };
+        }
+
+        /// <summary>The project-relative asset path for a file under Assets/, or null.</summary>
+        private static string ToAssetPath(string fullPath)
+        {
+            var relative = RelativePath(ProjectRoot, fullPath);
+            return relative.StartsWith("Assets/", StringComparison.Ordinal) ? relative : null;
+        }
+
+        /// <summary>Remembers every project-wide setting <see cref="ConfigureSettings"/> and the build change; returns how to restore them.</summary>
+        private static Action SnapshotSettings(AddressableAssetSettings settings)
+        {
+            var defaultGroup = settings.DefaultGroup;
+            var buildRemoteCatalog = settings.BuildRemoteCatalog;
+            var remoteCatalogBuildPath = settings.RemoteCatalogBuildPath.Id;
+            var remoteCatalogLoadPath = settings.RemoteCatalogLoadPath.Id;
+            var overridePlayerVersion = settings.OverridePlayerVersion;
+            var builtInBundleNaming = settings.BuiltInBundleNaming;
+            var builtInBundleCustomNaming = settings.BuiltInBundleCustomNaming;
+            var monoScriptBundleNaming = settings.MonoScriptBundleNaming;
+            var monoScriptBundleCustomNaming = settings.MonoScriptBundleCustomNaming;
+
+            return () =>
+            {
+                if (defaultGroup != null)
+                    settings.DefaultGroup = defaultGroup;
+                settings.BuildRemoteCatalog = buildRemoteCatalog;
+                RestoreProfileReference(settings, settings.RemoteCatalogBuildPath, "m_RemoteCatalogBuildPath", remoteCatalogBuildPath);
+                RestoreProfileReference(settings, settings.RemoteCatalogLoadPath, "m_RemoteCatalogLoadPath", remoteCatalogLoadPath);
+                settings.OverridePlayerVersion = overridePlayerVersion;
+                settings.BuiltInBundleNaming = builtInBundleNaming;
+                settings.BuiltInBundleCustomNaming = builtInBundleCustomNaming;
+                settings.MonoScriptBundleNaming = monoScriptBundleNaming;
+                settings.MonoScriptBundleCustomNaming = monoScriptBundleCustomNaming;
+            };
         }
 
         /// <summary>Leaves only this map's group in the build; returns how to put the other groups back.</summary>
@@ -259,6 +451,23 @@ namespace VoiceHunt.Modding.EditorTools
                     schema.IncludeBuildSettingsScenes = scenes;
                 }
             };
+        }
+
+        private static void RestoreProfileReference(AddressableAssetSettings settings, ProfileValueReference reference, string propertyName, string id)
+        {
+            if (!string.IsNullOrEmpty(id))
+            {
+                reference.SetVariableById(settings, id);
+                return;
+            }
+
+            // It wasn't set before; SetVariableById can't clear it, so clear the serialized id
+            var serializedSettings = new SerializedObject(settings);
+            var property = serializedSettings.FindProperty($"{propertyName}.m_Id");
+            if (property == null)
+                return;
+            property.stringValue = string.Empty;
+            serializedSettings.ApplyModifiedPropertiesWithoutUndo();
         }
 
         private static string ContentHash(string folder, IEnumerable<string> files)

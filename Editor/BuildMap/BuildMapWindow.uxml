@@ -25,7 +25,7 @@
                 </ui:VisualElement>
                 <ui:VisualElement name="checksList" class="bm-card__body" />
             </ui:VisualElement>
-            <ui:VisualElement class="bm-card bm-card--last">
+            <ui:VisualElement class="bm-card">
                 <ui:VisualElement class="bm-card__header">
                     <ui:Label text="3" class="bm-step" />
                     <ui:Label text="Build" class="bm-card__title" />
@@ -49,6 +49,47 @@
                         <ui:VisualElement class="bm-result__buttons">
                             <ui:Button name="openFolderButton" text="Open Folder" />
                             <ui:Button name="copyPathButton" text="Copy Path" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement class="bm-card bm-card--last">
+                <ui:VisualElement class="bm-card__header">
+                    <ui:Label text="4" class="bm-step" />
+                    <ui:Label text="Upload to Workshop" class="bm-card__title" />
+                </ui:VisualElement>
+                <ui:VisualElement class="bm-card__body">
+                    <ui:VisualElement name="steamworksMissing" class="bm-empty bm-hidden">
+                        <ui:Label text="Uploading needs Steamworks.NET in this project. Building works without it." class="bm-empty__text" />
+                        <ui:Button name="installSteamworksButton" text="Install Steamworks.NET" />
+                    </ui:VisualElement>
+                    <ui:VisualElement name="workshopPanel">
+                        <ui:VisualElement class="bm-row">
+                            <ui:Label text="Workshop item" class="bm-row__label" />
+                            <ui:Label name="workshopItemLabel" class="bm-row__value" />
+                            <ui:Button name="openItemButton" text="Open" class="bm-row__button" />
+                            <ui:Button name="newItemButton" text="Upload as New" class="bm-row__button" />
+                        </ui:VisualElement>
+                        <ui:VisualElement class="bm-row">
+                            <ui:Label text="Build" class="bm-row__label" />
+                            <ui:Label name="uploadBuildLabel" class="bm-row__value bm-wrap" />
+                        </ui:VisualElement>
+                        <ui:VisualElement name="visibilityRow" class="bm-row">
+                            <ui:Label text="Visibility" class="bm-row__label" />
+                        </ui:VisualElement>
+                        <ui:VisualElement class="bm-row bm-row--top">
+                            <ui:Label text="Change notes" class="bm-row__label" />
+                            <ui:TextField name="changeNotesField" multiline="true" class="bm-row__value bm-change-notes" />
+                        </ui:VisualElement>
+                        <ui:Button name="uploadButton" text="Upload to Workshop" class="bm-build-button" />
+                        <ui:VisualElement name="uploadProgress" class="bm-progress bm-hidden">
+                            <ui:VisualElement name="uploadProgressFill" class="bm-progress__fill" />
+                        </ui:VisualElement>
+                        <ui:Label name="uploadStatus" class="bm-status bm-hidden" />
+                        <ui:VisualElement name="uploadResult" class="bm-result__buttons bm-hidden">
+                            <ui:Button name="openWorkshopButton" text="Open in Steam" />
+                            <ui:Button name="legalAgreementButton" text="Accept Agreement in Steam" class="bm-hidden" />
+                            <ui:Button name="uploadAsNewButton" text="Upload as New Item" class="bm-hidden" />
                         </ui:VisualElement>
                     </ui:VisualElement>
                 </ui:VisualElement>

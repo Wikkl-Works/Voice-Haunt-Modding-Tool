@@ -118,8 +118,6 @@ namespace VoiceHunt.Modding.EditorTools
             var map = info.MapInfo;
             if (string.IsNullOrWhiteSpace(map.title))
                 checks.Add(new MapCheck(CheckSeverity.Error, "Give the map a title.", map));
-            if (string.IsNullOrWhiteSpace(map.author))
-                checks.Add(new MapCheck(CheckSeverity.Warning, "Add an author, so players know who made the map.", map));
             if (map.previewImage == null)
                 checks.Add(new MapCheck(CheckSeverity.Warning, "Add a preview image. It's shown in the map list and on the Workshop.", map));
             if (map.minPlayers > map.maxPlayers)

@@ -17,7 +17,6 @@ namespace VoiceHunt.Modding
         public int format = CurrentFormat;
         public string id;
         public string title;
-        public string author;
         public string description;
         /// <summary>File name of the preview image next to map.json, empty when there is none.</summary>
         public string previewImage;

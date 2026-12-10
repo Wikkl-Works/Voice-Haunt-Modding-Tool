@@ -16,6 +16,8 @@ namespace VoiceHunt.Modding.EditorTools
     {
         private const string LayoutPath = "Packages/com.wikkl.voicehaunt.modding/Editor/BuildMap/BuildMapWindow.uxml";
         private const string OutputPrefsKey = "VoiceHaunt.BuildMap.Output.";
+        private const string VisibilityPrefsKey = "VoiceHaunt.BuildMap.Visibility.";
+        private const string AgreementPrefsKey = "VoiceHaunt.BuildMap.NeedsAgreement.";
         private const string HiddenClass = "bm-hidden";
 
         private Label sceneLabel;
@@ -32,6 +34,24 @@ namespace VoiceHunt.Modding.EditorTools
         private Label resultSummary;
         private Label resultPath;
 
+        private VisualElement steamworksMissing;
+        private Button installSteamworksButton;
+        private VisualElement workshopPanel;
+        private Label workshopItemLabel;
+        private Button openItemButton;
+        private Button newItemButton;
+        private Label uploadBuildLabel;
+        private EnumField visibilityField;
+        private TextField changeNotesField;
+        private Button uploadButton;
+        private VisualElement uploadProgress;
+        private VisualElement uploadProgressFill;
+        private Label uploadStatus;
+        private VisualElement uploadResult;
+        private Button openWorkshopButton;
+        private Button legalAgreementButton;
+        private Button uploadAsNewButton;
+
         private MapSceneInfo info;
         private List<MapCheck> checks = new();
         private MapInfo shownMapInfo;
@@ -40,6 +60,12 @@ namespace VoiceHunt.Modding.EditorTools
         private bool isBuilding;
         private bool isRefreshQueued;
         private string lastBuildFolder;
+
+        private readonly WorkshopUploader uploader = new();
+        private MapManifest builtManifest;
+        private string visibilityMapId;
+        private string uploadingMapId;
+        private ulong uploadedWorkshopId;
 
         [MenuItem("Voice Haunt/Build Map", priority = 0)]
         public static void Open()
@@ -55,6 +81,10 @@ namespace VoiceHunt.Modding.EditorTools
             EditorSceneManager.activeSceneChangedInEditMode += OnActiveSceneChanged;
             EditorSceneManager.sceneSaved += OnSceneSaved;
             Undo.undoRedoPerformed += QueueRefresh;
+            EditorApplication.playModeStateChanged += OnPlayModeChanged;
+            uploader.StatusChanged += OnUploadStatus;
+            uploader.ItemCreated += OnWorkshopItemCreated;
+            uploader.Finished += OnUploadFinished;
         }
 
         private void OnDisable()
@@ -63,7 +93,13 @@ namespace VoiceHunt.Modding.EditorTools
             EditorSceneManager.activeSceneChangedInEditMode -= OnActiveSceneChanged;
             EditorSceneManager.sceneSaved -= OnSceneSaved;
             Undo.undoRedoPerformed -= QueueRefresh;
+            EditorApplication.playModeStateChanged -= OnPlayModeChanged;
+            uploader.StatusChanged -= OnUploadStatus;
+            uploader.ItemCreated -= OnWorkshopItemCreated;
+            uploader.Finished -= OnUploadFinished;
         }
+
+        private void OnPlayModeChanged(PlayModeStateChange change) => QueueRefresh();
 
         private void OnFocus() => QueueRefresh();
 
@@ -107,6 +143,37 @@ namespace VoiceHunt.Modding.EditorTools
             root.Q<Button>("openFolderButton").clicked += () => EditorUtility.RevealInFinder(Path.Combine(lastBuildFolder, MapManifest.FileName));
             root.Q<Button>("copyPathButton").clicked += () => EditorGUIUtility.systemCopyBuffer = lastBuildFolder;
 
+            steamworksMissing = root.Q("steamworksMissing");
+            installSteamworksButton = root.Q<Button>("installSteamworksButton");
+            workshopPanel = root.Q("workshopPanel");
+            workshopItemLabel = root.Q<Label>("workshopItemLabel");
+            openItemButton = root.Q<Button>("openItemButton");
+            newItemButton = root.Q<Button>("newItemButton");
+            uploadBuildLabel = root.Q<Label>("uploadBuildLabel");
+            changeNotesField = root.Q<TextField>("changeNotesField");
+            uploadButton = root.Q<Button>("uploadButton");
+            uploadProgress = root.Q("uploadProgress");
+            uploadProgressFill = root.Q("uploadProgressFill");
+            uploadStatus = root.Q<Label>("uploadStatus");
+            uploadResult = root.Q("uploadResult");
+            openWorkshopButton = root.Q<Button>("openWorkshopButton");
+            legalAgreementButton = root.Q<Button>("legalAgreementButton");
+            uploadAsNewButton = root.Q<Button>("uploadAsNewButton");
+
+            visibilityField = new EnumField(WorkshopVisibility.KeepCurrent);
+            visibilityField.AddToClassList("bm-row__value");
+            visibilityField.tooltip = "Who can see the map on the Workshop. Upload as Private first to test it.";
+            visibilityField.RegisterValueChangedCallback(evt => SaveVisibility((WorkshopVisibility)evt.newValue));
+            root.Q("visibilityRow").Add(visibilityField);
+
+            installSteamworksButton.clicked += InstallSteamworks;
+            openItemButton.clicked += () => Application.OpenURL(WorkshopUploader.ItemUrl(info.MapInfo.workshopId));
+            newItemButton.clicked += UploadAsNewItem;
+            uploadAsNewButton.clicked += UploadAsNewItem;
+            uploadButton.clicked += UploadToWorkshop;
+            openWorkshopButton.clicked += () => Application.OpenURL(WorkshopUploader.ItemUrl(uploadedWorkshopId));
+            legalAgreementButton.clicked += () => Application.OpenURL(WorkshopUploader.ItemUrl(uploadedWorkshopId));
+
             Refresh();
         }
 
@@ -135,6 +202,7 @@ namespace VoiceHunt.Modding.EditorTools
             RefreshDetails();
             RefreshChecks();
             RefreshBuild();
+            RefreshUpload();
         }
 
         // ---------- 1. Map details ----------
@@ -159,7 +227,7 @@ namespace VoiceHunt.Modding.EditorTools
                 var empty = new VisualElement();
                 empty.AddToClassList("bm-empty");
 
-                var text = new Label("This scene has no Map Info yet. It holds the title, author and preview image players see in the map list.");
+                var text = new Label("This scene has no Map Info yet. It holds the title, description and preview image players see in the map list.");
                 text.AddToClassList("bm-empty__text");
                 empty.Add(text);
                 empty.Add(new Button(AddMapInfo) { text = "Add Map Info" });
@@ -345,6 +413,235 @@ namespace VoiceHunt.Modding.EditorTools
                 : errors > 0 ? (errors == 1 ? "Fix 1 error to build" : $"Fix {errors} errors to build")
                 : !isRightPlatform ? $"Switch to {MapBuilder.TargetDisplayName} to build"
                 : "Build Map";
+        }
+
+        // ---------- 4. Upload to Workshop ----------
+
+        private void RefreshUpload()
+        {
+            var isAvailable = WorkshopUploader.IsAvailable;
+            steamworksMissing.EnableInClassList(HiddenClass, isAvailable);
+            workshopPanel.EnableInClassList(HiddenClass, !isAvailable);
+            if (!isAvailable)
+                return;
+
+            var mapInfo = info.MapInfo;
+            var workshopId = mapInfo != null ? mapInfo.workshopId : 0;
+            workshopItemLabel.text = workshopId == 0 ? "Not uploaded yet" : workshopId.ToString();
+            openItemButton.EnableInClassList(HiddenClass, workshopId == 0);
+            newItemButton.EnableInClassList(HiddenClass, workshopId == 0);
+
+            if (workshopId != 0 && !uploader.IsUploading && EditorPrefs.GetBool(AgreementPrefsKey + workshopId, false))
+            {
+                workshopItemLabel.text += "  (hidden until you accept the Workshop agreement)";
+                uploadedWorkshopId = workshopId;
+                uploadResult.RemoveFromClassList(HiddenClass);
+                legalAgreementButton.RemoveFromClassList(HiddenClass);
+                openWorkshopButton.AddToClassList(HiddenClass);
+            }
+
+            builtManifest = LoadManifest(outputField.value);
+            if (builtManifest == null)
+                uploadBuildLabel.text = "Build the map first (step 3).";
+            else if (mapInfo != null && builtManifest.id != mapInfo.id)
+            {
+                uploadBuildLabel.text = "The output folder holds another map's build. Build this map first.";
+                builtManifest = null;
+            }
+            else
+            {
+                var builtAt = DateTime.TryParse(builtManifest.builtAt, null, System.Globalization.DateTimeStyles.RoundtripKind, out var time)
+                    ? time.ToLocalTime().ToString("g")
+                    : "unknown time";
+                var size = builtManifest.builds.Sum(build => build.sizeBytes);
+                uploadBuildLabel.text = $"'{builtManifest.title}', built {builtAt}  ·  {FormatSize(size)}"
+                    + (info.Scene.isDirty ? "\nThe scene has unsaved changes that aren't in this build." : string.Empty);
+            }
+
+            if (mapInfo != null && mapInfo.id != visibilityMapId)
+            {
+                visibilityMapId = mapInfo.id;
+                var fallback = workshopId == 0 ? WorkshopVisibility.Private : WorkshopVisibility.KeepCurrent;
+                var saved = EditorPrefs.GetInt(VisibilityPrefsKey + mapInfo.id, (int)fallback);
+                visibilityField.SetValueWithoutNotify((WorkshopVisibility)saved);
+            }
+
+            var isPlaying = EditorApplication.isPlayingOrWillChangePlaymode;
+            uploadButton.SetEnabled(!uploader.IsUploading && !isBuilding && !isPlaying && builtManifest != null && mapInfo != null);
+            uploadButton.text = uploader.IsUploading ? "Uploading..."
+                : isPlaying ? "Exit Play Mode to upload"
+                : workshopId == 0 ? "Upload to Workshop"
+                : "Upload Update";
+        }
+
+        private static MapManifest LoadManifest(string folder)
+        {
+            if (string.IsNullOrWhiteSpace(folder))
+                return null;
+
+            var path = Path.Combine(folder, MapManifest.FileName);
+            if (!File.Exists(path))
+                return null;
+
+            try
+            {
+                var manifest = MapManifest.FromJson(File.ReadAllText(path));
+                return manifest != null && manifest.builds.Count > 0 ? manifest : null;
+            }
+            catch (Exception)
+            {
+                return null;
+            }
+        }
+
+        private void SaveVisibility(WorkshopVisibility visibility)
+        {
+            if (info?.MapInfo != null)
+                EditorPrefs.SetInt(VisibilityPrefsKey + info.MapInfo.id, (int)visibility);
+        }
+
+        private void UploadToWorkshop()
+        {
+            var mapInfo = info.MapInfo;
+            if (uploader.IsUploading || mapInfo == null || builtManifest == null)
+                return;
+
+            var visibility = (WorkshopVisibility)visibilityField.value;
+            if (mapInfo.workshopId == 0)
+            {
+                var shownVisibility = visibility == WorkshopVisibility.KeepCurrent ? WorkshopVisibility.Private : visibility;
+                if (!EditorUtility.DisplayDialog("Upload to the Workshop",
+                        $"Upload '{builtManifest.title}' to the Steam Workshop as a new item ({ObjectNames.NicifyVariableName(shownVisibility.ToString()).ToLowerInvariant()})?\n\nIt's uploaded with your Steam account. Steam must be running.",
+                        "Upload", "Cancel"))
+                    return;
+            }
+
+            uploadingMapId = mapInfo.id;
+            uploadedWorkshopId = mapInfo.workshopId;
+            uploadResult.AddToClassList(HiddenClass);
+            OnUploadStatus("Connecting to Steam...", -1);
+
+            uploader.Start(new WorkshopUploadRequest
+            {
+                BuildFolder = outputField.value,
+                Manifest = builtManifest,
+                WorkshopId = mapInfo.workshopId,
+                Visibility = visibility,
+                ChangeNote = changeNotesField.value,
+            });
+            RefreshUpload();
+        }
+
+        private void OnUploadStatus(string message, float progress)
+        {
+            ShowUploadStatus(message, null);
+            uploadProgress.RemoveFromClassList(HiddenClass);
+            uploadProgressFill.style.width = Length.Percent(progress < 0 ? 100 : Mathf.Clamp01(progress) * 100);
+        }
+
+        private void OnWorkshopItemCreated(ulong workshopId)
+        {
+            uploadedWorkshopId = workshopId;
+
+            // Called from inside Steam's callbacks: save the scene afterwards, not in the middle of them
+            var mapId = uploadingMapId;
+            EditorApplication.delayCall += () => SetWorkshopId(mapId, workshopId);
+        }
+
+        private void OnUploadFinished(WorkshopUploadResult result)
+        {
+            uploadProgress.AddToClassList(HiddenClass);
+            if (result.WorkshopId != 0)
+                uploadedWorkshopId = result.WorkshopId;
+
+            // Steam only reports the agreement when uploading, so remember it until an upload says it's accepted
+            if (uploadedWorkshopId != 0)
+            {
+                if (result.NeedsLegalAgreement)
+                    EditorPrefs.SetBool(AgreementPrefsKey + uploadedWorkshopId, true);
+                else if (result.Success)
+                    EditorPrefs.DeleteKey(AgreementPrefsKey + uploadedWorkshopId);
+            }
+
+            uploadResult.RemoveFromClassList(HiddenClass);
+            openWorkshopButton.EnableInClassList(HiddenClass, uploadedWorkshopId == 0);
+            legalAgreementButton.EnableInClassList(HiddenClass, !result.NeedsLegalAgreement);
+            uploadAsNewButton.EnableInClassList(HiddenClass, !result.ItemUnavailable);
+
+            if (!result.Success)
+                ShowUploadStatus(result.Error, "bm-status--error");
+            else if (result.NeedsLegalAgreement)
+                ShowUploadStatus("Uploaded, but Steam keeps the map hidden until you accept the Steam Workshop agreement. Open the item in Steam and accept it there.", "bm-status--warning");
+            else
+            {
+                ShowUploadStatus("Uploaded. It can take a few minutes before Steam shows the new version.", "bm-status--success");
+                changeNotesField.value = string.Empty;
+            }
+
+            Refresh();
+        }
+
+        private void ShowUploadStatus(string text, string modifier)
+        {
+            uploadStatus.text = text;
+            uploadStatus.RemoveFromClassList(HiddenClass);
+            uploadStatus.EnableInClassList("bm-status--error", modifier == "bm-status--error");
+            uploadStatus.EnableInClassList("bm-status--warning", modifier == "bm-status--warning");
+            uploadStatus.EnableInClassList("bm-status--success", modifier == "bm-status--success");
+        }
+
+        private void UploadAsNewItem()
+        {
+            var mapInfo = info.MapInfo;
+            if (mapInfo == null || uploader.IsUploading)
+                return;
+
+            if (!EditorUtility.DisplayDialog("Upload as a new item",
+                    "Forget this map's Workshop item, so the next upload creates a new one?\n\nThe old item stays on the Workshop; delete it there if you don't need it anymore.",
+                    "Forget Item", "Cancel"))
+                return;
+
+            SetWorkshopId(mapInfo.id, 0);
+            uploadResult.AddToClassList(HiddenClass);
+            Refresh();
+        }
+
+        /// <summary>Stores the Workshop id on the map's Map Info and saves the scene, so it survives even if the editor closes.</summary>
+        private static void SetWorkshopId(string mapId, ulong workshopId)
+        {
+            for (var i = 0; i < SceneManager.sceneCount; i++)
+            {
+                var scene = SceneManager.GetSceneAt(i);
+                if (!scene.isLoaded)
+                    continue;
+
+                foreach (var root in scene.GetRootGameObjects())
+                {
+                    foreach (var mapInfo in root.GetComponentsInChildren<MapInfo>(true))
+                    {
+                        if (mapInfo.id != mapId)
+                            continue;
+
+                        Undo.RecordObject(mapInfo, "Set Workshop item");
+                        mapInfo.workshopId = workshopId;
+                        EditorUtility.SetDirty(mapInfo);
+                        EditorSceneManager.MarkSceneDirty(scene);
+                        if (!string.IsNullOrEmpty(scene.path))
+                            EditorSceneManager.SaveScene(scene);
+                        return;
+                    }
+                }
+            }
+
+            if (workshopId != 0)
+                Debug.LogWarning($"[Voice Haunt] Couldn't find the map's scene to save its Workshop item ({workshopId}). Set it again or the next upload creates a new item.");
+        }
+
+        private void InstallSteamworks()
+        {
+            installSteamworksButton.SetEnabled(false);
+            installSteamworksButton.text = "Installing...";
+            UnityEditor.PackageManager.Client.Add(WorkshopUploader.SteamworksGitUrl);
         }
 
         private void SwitchPlatform()
