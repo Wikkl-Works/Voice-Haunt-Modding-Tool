@@ -8,6 +8,9 @@ namespace VoiceHunt.Modding
     [DisallowMultipleComponent]
     public class MapInfo : MonoBehaviour
     {
+        [Tooltip("Identifies this map, also on the Workshop. Generated automatically; keep it the same between updates of the map.")]
+        [HideInInspector] public string id;
+
         public string title;
         public string author;
         [TextArea(2, 6)] public string description;
@@ -16,5 +19,19 @@ namespace VoiceHunt.Modding
 
         [Min(2)] public int minPlayers = 2;
         [Min(2)] public int maxPlayers = 10;
+
+#if UNITY_EDITOR
+        private void Reset() => EnsureId();
+        private void OnValidate() => EnsureId();
+
+        private void EnsureId()
+        {
+            if (!string.IsNullOrEmpty(id))
+                return;
+
+            id = System.Guid.NewGuid().ToString("N");
+            UnityEditor.EditorUtility.SetDirty(this);
+        }
+#endif
     }
 }

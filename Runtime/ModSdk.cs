@@ -1,0 +1,12 @@
+namespace VoiceHunt.Modding
+{
+    /// <summary>Versions the SDK and the game agree on. Bump <see cref="Version"/> together with package.json.</summary>
+    public static class ModSdk
+    {
+        /// <summary>This SDK's version, written into every map it builds.</summary>
+        public const string Version = "0.1.0";
+
+        /// <summary>The Unity version the game is built with. Maps must be built with it too.</summary>
+        public const string UnityVersion = "6000.3.10f1";
+    }
+}

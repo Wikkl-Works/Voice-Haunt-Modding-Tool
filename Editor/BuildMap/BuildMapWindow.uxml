@@ -1,0 +1,58 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements">
+    <ui:Style src="BuildMapWindow.uss" />
+    <ui:VisualElement name="root" class="bm-root">
+        <ui:VisualElement class="bm-header">
+            <ui:VisualElement class="bm-header__text">
+                <ui:Label text="Build Map" class="bm-header__title" />
+                <ui:Label name="sceneLabel" text="No scene" class="bm-header__subtitle" />
+            </ui:VisualElement>
+            <ui:Label name="sdkVersionLabel" class="bm-chip" />
+        </ui:VisualElement>
+        <ui:ScrollView class="bm-scroll">
+            <ui:VisualElement class="bm-card">
+                <ui:VisualElement class="bm-card__header">
+                    <ui:Label text="1" class="bm-step" />
+                    <ui:Label text="Map details" class="bm-card__title" />
+                </ui:VisualElement>
+                <ui:VisualElement name="detailsBody" class="bm-card__body" />
+            </ui:VisualElement>
+            <ui:VisualElement class="bm-card">
+                <ui:VisualElement class="bm-card__header">
+                    <ui:Label text="2" class="bm-step" />
+                    <ui:Label text="Checks" class="bm-card__title" />
+                    <ui:VisualElement name="checksSummary" class="bm-summary" />
+                    <ui:Button name="recheckButton" text="Check again" class="bm-row__button" />
+                </ui:VisualElement>
+                <ui:VisualElement name="checksList" class="bm-card__body" />
+            </ui:VisualElement>
+            <ui:VisualElement class="bm-card bm-card--last">
+                <ui:VisualElement class="bm-card__header">
+                    <ui:Label text="3" class="bm-step" />
+                    <ui:Label text="Build" class="bm-card__title" />
+                </ui:VisualElement>
+                <ui:VisualElement class="bm-card__body">
+                    <ui:VisualElement class="bm-row">
+                        <ui:Label text="Platform" class="bm-row__label" />
+                        <ui:Label name="platformLabel" class="bm-row__value" />
+                        <ui:Button name="switchPlatformButton" text="Switch Platform" class="bm-row__button" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="bm-row">
+                        <ui:Label text="Output folder" class="bm-row__label" />
+                        <ui:TextField name="outputField" class="bm-row__value" />
+                        <ui:Button name="browseButton" text="Browse..." class="bm-row__button" />
+                    </ui:VisualElement>
+                    <ui:Button name="buildButton" text="Build Map" class="bm-build-button" />
+                    <ui:Label name="buildStatus" class="bm-status bm-hidden" />
+                    <ui:VisualElement name="resultPanel" class="bm-result bm-hidden">
+                        <ui:Label name="resultSummary" class="bm-result__line" />
+                        <ui:Label name="resultPath" class="bm-result__line" />
+                        <ui:VisualElement class="bm-result__buttons">
+                            <ui:Button name="openFolderButton" text="Open Folder" />
+                            <ui:Button name="copyPathButton" text="Copy Path" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:ScrollView>
+    </ui:VisualElement>
+</ui:UXML>

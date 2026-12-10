@@ -1,0 +1,269 @@
+.bm-root {
+    flex-grow: 1;
+}
+
+.bm-header {
+    flex-direction: row;
+    align-items: center;
+    padding: 14px 16px;
+    background-color: #2B2342;
+    border-bottom-width: 1px;
+    border-bottom-color: rgba(0, 0, 0, 0.35);
+}
+
+.bm-header__text {
+    flex-grow: 1;
+}
+
+.bm-header__title {
+    font-size: 18px;
+    -unity-font-style: bold;
+    color: #FFFFFF;
+    padding: 0;
+    margin: 0;
+}
+
+.bm-header__subtitle {
+    color: rgba(255, 255, 255, 0.65);
+    padding: 0;
+    margin: 2px 0 0 0;
+}
+
+.bm-chip {
+    padding: 2px 8px;
+    border-radius: 10px;
+    background-color: rgba(255, 255, 255, 0.14);
+    color: #FFFFFF;
+    font-size: 11px;
+    margin-left: 6px;
+}
+
+.bm-scroll {
+    flex-grow: 1;
+}
+
+.bm-card {
+    margin: 10px 12px 0 12px;
+    border-width: 1px;
+    border-color: var(--unity-colors-default-border);
+    border-radius: 6px;
+    background-color: var(--unity-colors-helpbox-background);
+}
+
+.bm-card--last {
+    margin-bottom: 12px;
+}
+
+.bm-card__header {
+    flex-direction: row;
+    align-items: center;
+    padding: 8px 10px;
+    border-bottom-width: 1px;
+    border-bottom-color: var(--unity-colors-default-border);
+}
+
+.bm-step {
+    width: 20px;
+    height: 20px;
+    border-radius: 10px;
+    background-color: #7B5CFF;
+    color: #FFFFFF;
+    -unity-text-align: middle-center;
+    -unity-font-style: bold;
+    padding: 0;
+    margin: 0 8px 0 0;
+}
+
+.bm-card__title {
+    flex-grow: 1;
+    font-size: 13px;
+    -unity-font-style: bold;
+}
+
+.bm-card__body {
+    padding: 10px;
+}
+
+.bm-summary {
+    flex-direction: row;
+    align-items: center;
+}
+
+.bm-summary-chip {
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 11px;
+    -unity-font-style: bold;
+    color: #FFFFFF;
+    margin-right: 6px;
+}
+
+.bm-summary-chip--error {
+    background-color: #D2453D;
+}
+
+.bm-summary-chip--warning {
+    background-color: #B7791F;
+}
+
+.bm-summary-chip--ok {
+    background-color: #2F9E44;
+}
+
+.bm-check {
+    flex-direction: row;
+    align-items: center;
+    padding: 6px 8px;
+    margin-bottom: 4px;
+    border-radius: 4px;
+    border-left-width: 3px;
+    border-left-color: rgba(127, 127, 127, 0.5);
+    background-color: rgba(127, 127, 127, 0.08);
+}
+
+.bm-check--error {
+    border-left-color: #E5534B;
+}
+
+.bm-check--warning {
+    border-left-color: #D29922;
+}
+
+.bm-check--ok {
+    border-left-color: #3FB950;
+}
+
+.bm-check__dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 4px;
+    margin-right: 8px;
+    flex-shrink: 0;
+    background-color: rgba(127, 127, 127, 0.8);
+}
+
+.bm-check--error .bm-check__dot {
+    background-color: #E5534B;
+}
+
+.bm-check--warning .bm-check__dot {
+    background-color: #D29922;
+}
+
+.bm-check--ok .bm-check__dot {
+    background-color: #3FB950;
+}
+
+.bm-check__message {
+    flex-grow: 1;
+    flex-shrink: 1;
+    white-space: normal;
+    padding: 0;
+    margin: 0;
+}
+
+.bm-check__button {
+    margin: 0 0 0 4px;
+    flex-shrink: 0;
+}
+
+.bm-row {
+    flex-direction: row;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+.bm-row__label {
+    width: 90px;
+    flex-shrink: 0;
+    opacity: 0.75;
+    padding: 0;
+    margin: 0;
+}
+
+.bm-row__value {
+    flex-grow: 1;
+    flex-shrink: 1;
+    margin: 0;
+}
+
+.bm-row__button {
+    margin: 0 0 0 4px;
+}
+
+.bm-empty {
+    align-items: flex-start;
+}
+
+.bm-empty__text {
+    white-space: normal;
+    margin: 0 0 8px 0;
+    padding: 0;
+}
+
+.bm-preview {
+    height: 140px;
+    margin-top: 8px;
+    border-radius: 4px;
+    background-color: rgba(0, 0, 0, 0.25);
+}
+
+.bm-build-button {
+    height: 36px;
+    margin: 6px 0 0 0;
+    font-size: 14px;
+    -unity-font-style: bold;
+    color: #FFFFFF;
+    background-color: #7B5CFF;
+    border-width: 0;
+    border-radius: 6px;
+}
+
+.bm-build-button:hover {
+    background-color: #8F74FF;
+}
+
+.bm-build-button:active {
+    background-color: #6A4BEE;
+}
+
+.bm-build-button:disabled {
+    color: rgba(255, 255, 255, 0.6);
+    background-color: rgba(127, 127, 127, 0.35);
+}
+
+.bm-status {
+    margin: 8px 0 0 0;
+    padding: 0;
+    white-space: normal;
+}
+
+.bm-status--error {
+    color: #E5534B;
+}
+
+.bm-status--success {
+    color: #3FB950;
+}
+
+.bm-result {
+    margin-top: 8px;
+    padding: 8px;
+    border-radius: 4px;
+    background-color: rgba(63, 185, 80, 0.12);
+}
+
+.bm-result__line {
+    white-space: normal;
+    margin: 0 0 4px 0;
+    padding: 0;
+}
+
+.bm-result__buttons {
+    flex-direction: row;
+    margin-top: 4px;
+}
+
+.bm-hidden {
+    display: none;
+}

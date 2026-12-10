@@ -39,6 +39,22 @@ Add `#v0.1.0` to the end to install a specific version.
    - The prop needs a collider so players can shoot and enter it. Without one, the game adds a box around it.
    - Enable **Read/Write** on the prop's mesh import settings.
 
+## Building your map
+
+Open **Voice Haunt → Build Map** with your map scene open. The window walks you through three steps:
+
+1. **Map details**: the title, author, description, preview image and player count from your Map Info.
+2. **Checks**: everything the game needs, with **Select** to find the object and **Fix** buttons where the SDK can fix it for you. Errors block the build; warnings don't.
+3. **Build**: builds the map for Windows (64-bit) into the output folder (`MapBuilds/<map id>` in your project by default).
+
+The output folder holds everything the game needs:
+
+- `map.json`: the map's details
+- `preview.jpg`: the preview image
+- `StandaloneWindows64/`: the map's content
+
+The SDK sets up Addressables for you; you don't need to change any Addressables settings.
+
 ## Rules
 
 - Custom scripts aren't supported: maps can only use Unity's built-in components and the components in this package.
