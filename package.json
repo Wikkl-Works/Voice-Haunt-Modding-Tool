@@ -1,0 +1,29 @@
+{
+  "name": "com.wikkl.voicehaunt.modding",
+  "version": "0.1.0",
+  "displayName": "Voice Haunt Map SDK",
+  "description": "Make custom maps for Voice Haunt: mark hauntable props, spawn points and map info in a scene, then build it for the Steam Workshop.",
+  "unity": "6000.3",
+  "unityRelease": "10f1",
+  "license": "MIT",
+  "author": {
+    "name": "Wikkl Works",
+    "url": "https://github.com/Wikkl-Works"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Wikkl-Works/Voice-Haunt-Modding-Tool.git"
+  },
+  "documentationUrl": "https://github.com/Wikkl-Works/Voice-Haunt-Modding-Tool/blob/main/README.md",
+  "changelogUrl": "https://github.com/Wikkl-Works/Voice-Haunt-Modding-Tool/blob/main/CHANGELOG.md",
+  "licensesUrl": "https://github.com/Wikkl-Works/Voice-Haunt-Modding-Tool/blob/main/LICENSE.md",
+  "keywords": [
+    "voice haunt",
+    "modding",
+    "map",
+    "workshop"
+  ],
+  "dependencies": {
+    "com.unity.addressables": "2.9.1"
+  }
+}
