@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+- **Hider Spawn Position**: where hiders spawn, and where the hunters are let loose when the search phase starts.
+- **Hunter Spawn Position**: where hunters wait during the hiding phase.
+- Map Spawn Point is removed: use the two above instead.
+
 ## [0.2.0] - 2026-12-10
 
 - Voice Haunt → Build Map window: map details, checks with fixes, and the Addressables build into a map folder with `map.json`.

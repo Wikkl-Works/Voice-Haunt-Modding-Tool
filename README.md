@@ -37,7 +37,9 @@ Add `#v0.2.0` to the end to install a specific version.
 
 1. Build your level in a scene as usual.
 2. Add a **Map Info** component (Add Component → Voice Haunt → Map Info) to one object and fill in the title, description and preview image. Steam shows you as the map's author; add co-authors as contributors on the map's Workshop page.
-3. Add **Map Spawn Point** components where players should spawn. The blue arrow is the direction they face.
+3. Add spawn positions. The blue arrow is the direction players face.
+   - **Hider Spawn Position** (green): where hiders start the round, and where the hunters are let loose when the search phase starts. Add 8 or more.
+   - **Hunter Spawn Position** (red): where hunters wait while the hiders hide. Put them somewhere the hunters can't see or reach the hiders, like a closed-off room. Add 4 or more.
 4. Add a **Hauntable Prop** component to every object ghosts can haunt and give it one or more sounds. Each round one of them is picked; a ghost haunting the prop has to imitate it.
    - The prop needs a collider so players can shoot and enter it. Without one, the game adds a box around it.
    - Enable **Read/Write** on the prop's mesh import settings.

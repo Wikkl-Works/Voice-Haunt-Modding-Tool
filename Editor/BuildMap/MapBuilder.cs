@@ -215,7 +215,7 @@ namespace VoiceHunt.Modding.EditorTools
                 minPlayers = mapInfo.minPlayers,
                 maxPlayers = mapInfo.maxPlayers,
                 propCount = info.Props.Count,
-                spawnPointCount = info.SpawnPoints.Count,
+                spawnPointCount = info.SpawnPointCount,
                 sceneAddress = SceneAddress(mapInfo),
                 sdkVersion = ModSdk.Version,
                 unityVersion = Application.unityVersion,
