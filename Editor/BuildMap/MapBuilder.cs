@@ -144,6 +144,9 @@ namespace VoiceHunt.Modding.EditorTools
             if (string.IsNullOrWhiteSpace(outputFolder))
                 return MapBuildResult.Failed("Choose an output folder.");
 
+            // Props with Automatic Timing get their place in the sound cycle; saved with the scene below
+            PropTimingSolver.ApplyAutomaticTimings(info.Props);
+
             if (info.Scene.isDirty && !EditorSceneManager.SaveScene(info.Scene))
                 return MapBuildResult.Failed("Couldn't save the scene.");
 

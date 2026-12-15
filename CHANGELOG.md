@@ -1,10 +1,11 @@
 # Changelog
 
-## [Unreleased]
+## [1.0.0] - 2026-12-15
 
 - **Hider Spawn Position**: where hiders spawn, and where the hunters are let loose when the search phase starts.
 - **Hunter Spawn Position**: where hunters wait during the hiding phase.
 - Map Spawn Point is removed: use the two above instead.
+- Hauntable Prop: **Automatic Timing** (on by default): Build Map works out when each prop plays in the map's sound cycle, keeping props that can be heard together (close by, few walls in between) apart. Turn it off to set the **Timing** (0-1) yourself; automatic props are planned around it.
 
 ## [0.2.0] - 2026-12-10
 
