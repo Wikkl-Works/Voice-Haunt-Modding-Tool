@@ -15,16 +15,6 @@ Make your own maps for Voice Haunt and share them on the Steam Workshop.
 
 ## Installation
 
-### From OpenUPM (recommended)
-
-1. Open **Edit → Project Settings → Package Manager** and add a scoped registry:
-   - Name: `package.openupm.com`
-   - URL: `https://package.openupm.com`
-   - Scope: `com.wikkl.voicehaunt.modding`
-2. Open **Window → Package Manager**, choose **My Registries**, select **Voice Haunt Map SDK** and click **Install**.
-
-Or with the [OpenUPM CLI](https://openupm.com/docs/getting-started-cli.html): `openupm add com.wikkl.voicehaunt.modding`
-
 ### From Git
 
 Requires [Git](https://git-scm.com/) on your PATH. In **Window → Package Manager**, click **+ → Install package from git URL** and enter:
@@ -34,6 +24,16 @@ https://github.com/Wikkl-Works/Voice-Haunt-Modding-Tool.git
 ```
 
 Add `#v1.0.0` to the end to install a specific version.
+
+### From OpenUPM
+
+1. Open **Edit → Project Settings → Package Manager** and add a scoped registry:
+   - Name: `package.openupm.com`
+   - URL: `https://package.openupm.com`
+   - Scope: `com.wikkl.voicehaunt.modding`
+2. Open **Window → Package Manager**, choose **My Registries**, select **Voice Haunt Map SDK** and click **Install**.
+
+Or with the [OpenUPM CLI](https://openupm.com/docs/getting-started-cli.html): `openupm add com.wikkl.voicehaunt.modding`
 
 ## Making a map
 
