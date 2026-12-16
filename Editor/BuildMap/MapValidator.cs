@@ -62,6 +62,7 @@ namespace VoiceHunt.Modding.EditorTools
             CheckMapInfo(info, checks);
             CheckSpawnPoints(info, checks);
             CheckProps(info, checks);
+            CheckSpectatorBounds(scene, checks);
             CheckComponents(scene, checks);
 
             if (info.Props.Count > 0 || info.SpawnPoints.Count > 0)
@@ -181,6 +182,21 @@ namespace VoiceHunt.Modding.EditorTools
                     $"{Plural(meshes.Count, "prop mesh", "prop meshes")} need Read/Write enabled (the game reads them to place the ghost's mouth): {string.Join(", ", meshes.Take(3).Select(mesh => mesh.name))}{(meshes.Count > 3 ? ", ..." : "")}.",
                     unreadableMeshes[0].prop, "Enable Read/Write", () => EnableReadWrite(meshes)));
             }
+        }
+
+        private static void CheckSpectatorBounds(Scene scene, List<MapCheck> checks)
+        {
+            if (!scene.IsValid() || !scene.isLoaded || SpectatorBoundsGenerator.Find(scene).Count > 0)
+                return;
+
+            checks.Add(new MapCheck(CheckSeverity.Warning, "The map has no Spectator Bounds, so spectators can fly anywhere. Generate them around the props, or open Voice Haunt → Spectator Bounds for more options.",
+                null, "Generate", () =>
+                {
+                    if (SpectatorBoundsGenerator.Generate(scene, new SpectatorBoundsGenerator.Settings()) >= 0)
+                        SpectatorBoundsGenerator.SelectRoot(scene);
+                    else
+                        SpectatorBoundsWindow.Open();
+                }));
         }
 
         private static void CheckComponents(Scene scene, List<MapCheck> checks)
