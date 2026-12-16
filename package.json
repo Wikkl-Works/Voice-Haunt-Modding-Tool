@@ -1,6 +1,6 @@
 {
   "name": "com.wikkl.voicehaunt.modding",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "displayName": "Voice Haunt Map SDK",
   "description": "Make custom maps for Voice Haunt: mark hauntable props, spawn points and map info in a scene, then build it for the Steam Workshop.",
   "unity": "6000.7",

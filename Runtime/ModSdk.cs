@@ -1,11 +1,8 @@
 namespace VoiceHunt.Modding
 {
-    /// <summary>Versions and ids the SDK and the game agree on. Bump <see cref="Version"/> together with package.json.</summary>
+    /// <summary>Ids and values the SDK and the game agree on. The SDK and Unity versions are in package.json.</summary>
     public static class ModSdk
     {
-        /// <summary>This SDK's version, written into every map it builds.</summary>
-        public const string Version = "1.1.0";
-
         /// <summary>Voice Haunt's Steam app id; Workshop items are created for this app.</summary>
         public const uint SteamAppId = 5573870;
 

@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.2.0] - 2026-12-16
+
+- Maps are now built with **Unity 6000.7.0f1**, the version Voice Haunt uses. Maps built with 6000.3 can't be loaded anymore: rebuild them with 6000.7.0f1.
+- The SDK version and the required Unity version are read from the SDK's `package.json`: `ModSdk.Version` and `ModSdk.UnityVersion` are removed.
+
 ## [1.1.0] - 2026-12-16
 
 - **Spectator Bounds**: boxes (objects you can move, rotate and scale) that keep the spectator camera near the map, shown together as one shape in the Scene view. Voice Haunt → Spectator Bounds generates them around the map's props and hider spawns (or its ground), turned to fit; Build Map warns when a map has none.

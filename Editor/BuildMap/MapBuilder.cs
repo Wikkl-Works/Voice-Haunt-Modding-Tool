@@ -220,7 +220,7 @@ namespace VoiceHunt.Modding.EditorTools
                 propCount = info.Props.Count,
                 spawnPointCount = info.SpawnPointCount,
                 sceneAddress = SceneAddress(mapInfo),
-                sdkVersion = ModSdk.Version,
+                sdkVersion = SdkPackage.Version,
                 unityVersion = Application.unityVersion,
                 builtAt = DateTime.UtcNow.ToString("o"),
                 builds =

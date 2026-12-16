@@ -132,7 +132,7 @@ namespace VoiceHunt.Modding.EditorTools
             resultSummary = root.Q<Label>("resultSummary");
             resultPath = root.Q<Label>("resultPath");
 
-            sdkVersionLabel.text = $"SDK {ModSdk.Version}";
+            sdkVersionLabel.text = $"SDK {SdkPackage.Version ?? "?"}";
             platformLabel.text = MapBuilder.TargetDisplayName;
 
             root.Q<Button>("recheckButton").clicked += Refresh;

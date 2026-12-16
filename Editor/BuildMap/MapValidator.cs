@@ -96,7 +96,7 @@ namespace VoiceHunt.Modding.EditorTools
         private static void CheckUnityVersion(List<MapCheck> checks)
         {
             var current = Application.unityVersion;
-            var required = GameUnityVersion.Value;
+            var required = SdkPackage.GameUnityVersion;
             if (required == null)
             {
                 checks.Add(new MapCheck(CheckSeverity.Warning,
