@@ -6,9 +6,9 @@ Make your own maps for Voice Haunt and share them on the Steam Workshop.
 
 ## Requirements
 
-- Unity **6000.3.10f1**. Maps built with another Unity version can't be loaded by the game.
-  - [Download Unity 6000.3.10f1](https://unity.com/releases/editor/whats-new/6000.3.10) and click **Install** to install it with Unity Hub.
-  - Or paste this link into your browser to open it in Unity Hub directly: `unityhub://6000.3.10f1/e35f0c77bd8e`
+- Unity **6000.7.0f1**. Maps built with another Unity version can't be loaded by the game.
+  - [Download Unity 6000.7.0f1](https://unity.com/releases/editor/whats-new/6000.7.0) and click **Install** to install it with Unity Hub.
+  - Or paste this link into your browser to open it in Unity Hub directly: `unityhub://6000.7.0f1/ea2b73bb28cf`
   - On macOS or Linux, also add the **Windows Build Support (Mono)** module: maps are built for Windows.
 - Universal Render Pipeline **17.3.0**
 - Addressables **2.9.1** (installed automatically with this package)
