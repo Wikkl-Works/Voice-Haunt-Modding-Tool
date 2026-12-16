@@ -14,5 +14,11 @@ namespace VoiceHunt.Modding
 
         /// <summary>Workshop tag of every map.</summary>
         public const string WorkshopMapTag = "Map";
+
+        /// <summary>
+        /// Length of a map's sound cycle (s): every prop plays once per cycle, at its <see cref="HauntableProp.timing"/>.
+        /// Build Map plans the automatic timings for this length, and the game plays them with it.
+        /// </summary>
+        public const float SoundCycleSeconds = 10f;
     }
 }

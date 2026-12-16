@@ -144,6 +144,9 @@ namespace VoiceHunt.Modding.EditorTools
             if (string.IsNullOrWhiteSpace(outputFolder))
                 return MapBuildResult.Failed("Choose an output folder.");
 
+            // Props with Automatic Timing get their place in the sound cycle; saved with the scene below
+            PropTimingSolver.ApplyAutomaticTimings(info.Props);
+
             if (info.Scene.isDirty && !EditorSceneManager.SaveScene(info.Scene))
                 return MapBuildResult.Failed("Couldn't save the scene.");
 
@@ -215,7 +218,7 @@ namespace VoiceHunt.Modding.EditorTools
                 minPlayers = mapInfo.minPlayers,
                 maxPlayers = mapInfo.maxPlayers,
                 propCount = info.Props.Count,
-                spawnPointCount = info.SpawnPoints.Count,
+                spawnPointCount = info.SpawnPointCount,
                 sceneAddress = SceneAddress(mapInfo),
                 sdkVersion = ModSdk.Version,
                 unityVersion = Application.unityVersion,

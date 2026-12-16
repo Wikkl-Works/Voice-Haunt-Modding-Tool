@@ -24,6 +24,14 @@ namespace VoiceHunt.Modding
         [Tooltip("Volume of this prop's sounds.")]
         [Range(0f, 1f)] public float volume = 1f;
 
+        [Tooltip("Let Build Map pick when in the map's sound cycle this prop plays: props that can be heard together (close " +
+                 "by, few walls in between) are kept apart. Turn off to set the timing yourself.")]
+        public bool automaticTiming = true;
+
+        [Tooltip("When in the map's sound cycle this prop plays (0-1). Every prop plays once per cycle at its own timing, so " +
+                 "give props that can be heard together timings far apart, so they don't play over each other.")]
+        [Range(0f, 1f)] public float timing;
+
         public string DisplayName => string.IsNullOrWhiteSpace(displayName) ? name : displayName;
 
         public bool HasSound => sounds != null && sounds.Exists(clip => clip != null);

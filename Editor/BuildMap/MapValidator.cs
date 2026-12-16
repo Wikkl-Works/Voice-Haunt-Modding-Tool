@@ -42,13 +42,17 @@ namespace VoiceHunt.Modding.EditorTools
         public MapInfo MapInfo;
         public readonly List<MapInfo> MapInfos = new();
         public readonly List<HauntableProp> Props = new();
-        public readonly List<MapSpawnPoint> SpawnPoints = new();
+        public readonly List<HiderSpawnPosition> HiderSpawns = new();
+        public readonly List<HunterSpawnPosition> HunterSpawns = new();
+
+        public int SpawnPointCount => HiderSpawns.Count + HunterSpawns.Count;
     }
 
     /// <summary>Checks a map scene against what the game needs and allows.</summary>
     public static class MapValidator
     {
-        public const int RecommendedSpawnPoints = 8;
+        public const int RecommendedHiderSpawns = 8;
+        public const int RecommendedHunterSpawns = 4;
         public const int RecommendedProps = 10;
         public const float LongClipSeconds = 10f;
 
@@ -65,8 +69,9 @@ namespace VoiceHunt.Modding.EditorTools
             CheckSpectatorBounds(scene, checks);
             CheckComponents(scene, checks);
 
-            if (info.Props.Count > 0 || info.SpawnPoints.Count > 0)
-                checks.Add(new MapCheck(CheckSeverity.Info, $"{Plural(info.Props.Count, "hauntable prop")}, {Plural(info.SpawnPoints.Count, "spawn point")}."));
+            if (info.Props.Count > 0 || info.SpawnPointCount > 0)
+                checks.Add(new MapCheck(CheckSeverity.Info, $"{Plural(info.Props.Count, "hauntable prop")}, " +
+                    $"{Plural(info.HiderSpawns.Count, "hider spawn position")}, {Plural(info.HunterSpawns.Count, "hunter spawn position")}."));
 
             return checks.OrderByDescending(check => check.Severity).ToList();
         }
@@ -81,7 +86,8 @@ namespace VoiceHunt.Modding.EditorTools
             {
                 info.MapInfos.AddRange(root.GetComponentsInChildren<MapInfo>(true));
                 info.Props.AddRange(root.GetComponentsInChildren<HauntableProp>(true));
-                info.SpawnPoints.AddRange(root.GetComponentsInChildren<MapSpawnPoint>(true));
+                info.HiderSpawns.AddRange(root.GetComponentsInChildren<HiderSpawnPosition>(true));
+                info.HunterSpawns.AddRange(root.GetComponentsInChildren<HunterSpawnPosition>(true));
             }
             info.MapInfo = info.MapInfos.FirstOrDefault();
             return info;
@@ -127,10 +133,17 @@ namespace VoiceHunt.Modding.EditorTools
 
         private static void CheckSpawnPoints(MapSceneInfo info, List<MapCheck> checks)
         {
-            if (info.SpawnPoints.Count == 0)
-                checks.Add(new MapCheck(CheckSeverity.Error, "Add at least one Map Spawn Point.", null, "Add Spawn Point", () => CreateObject<MapSpawnPoint>("Spawn Point")));
-            else if (info.SpawnPoints.Count < RecommendedSpawnPoints)
-                checks.Add(new MapCheck(CheckSeverity.Warning, $"Only {Plural(info.SpawnPoints.Count, "spawn point")}; maps play best with {RecommendedSpawnPoints} or more, so players don't spawn on top of each other."));
+            if (info.HiderSpawns.Count == 0)
+                checks.Add(new MapCheck(CheckSeverity.Error, "Add at least one Hider Spawn Position: where hiders start, and where hunters are let loose when the search starts.",
+                    null, "Add Hider Spawn", () => CreateObject<HiderSpawnPosition>("Hider Spawn Position")));
+            else if (info.HiderSpawns.Count < RecommendedHiderSpawns)
+                checks.Add(new MapCheck(CheckSeverity.Warning, $"Only {Plural(info.HiderSpawns.Count, "hider spawn position")}; maps play best with {RecommendedHiderSpawns} or more, so players don't spawn on top of each other."));
+
+            if (info.HunterSpawns.Count == 0)
+                checks.Add(new MapCheck(CheckSeverity.Error, "Add at least one Hunter Spawn Position: where hunters wait while the hiders hide, out of their sight.",
+                    null, "Add Hunter Spawn", () => CreateObject<HunterSpawnPosition>("Hunter Spawn Position")));
+            else if (info.HunterSpawns.Count < RecommendedHunterSpawns)
+                checks.Add(new MapCheck(CheckSeverity.Warning, $"Only {Plural(info.HunterSpawns.Count, "hunter spawn position")}; add {RecommendedHunterSpawns} or more, so hunters don't spawn on top of each other."));
         }
 
         private static void CheckProps(MapSceneInfo info, List<MapCheck> checks)
