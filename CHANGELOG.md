@@ -1,8 +1,11 @@
 # Changelog
 
-## [0.3.0] - 2026-12-16
+## [1.1.0] - 2026-12-16
 
 - **Spectator Bounds**: boxes (objects you can move, rotate and scale) that keep the spectator camera near the map, shown together as one shape in the Scene view. Voice Haunt → Spectator Bounds generates them around the map's props and hider spawns (or its ground), turned to fit; Build Map warns when a map has none.
+
+## [1.0.0] - 2026-12-15
+
 - **Hider Spawn Position**: where hiders spawn, and where the hunters are let loose when the search phase starts.
 - **Hunter Spawn Position**: where hunters wait during the hiding phase.
 - Map Spawn Point is removed: use the two above instead.
