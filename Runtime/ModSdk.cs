@@ -6,9 +6,6 @@ namespace VoiceHunt.Modding
         /// <summary>This SDK's version, written into every map it builds.</summary>
         public const string Version = "1.1.0";
 
-        /// <summary>The Unity version the game is built with. Maps must be built with it too.</summary>
-        public const string UnityVersion = "6000.3.10f1";
-
         /// <summary>Voice Haunt's Steam app id; Workshop items are created for this app.</summary>
         public const uint SteamAppId = 5573870;
 

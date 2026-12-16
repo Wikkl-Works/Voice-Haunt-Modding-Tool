@@ -96,12 +96,19 @@ namespace VoiceHunt.Modding.EditorTools
         private static void CheckUnityVersion(List<MapCheck> checks)
         {
             var current = Application.unityVersion;
-            if (current == ModSdk.UnityVersion)
+            var required = GameUnityVersion.Value;
+            if (required == null)
+            {
+                checks.Add(new MapCheck(CheckSeverity.Warning,
+                    "Couldn't read Voice Haunt's Unity version from the SDK's package.json, so the Unity version isn't checked."));
+                return;
+            }
+            if (current == required)
                 return;
 
-            var sameMinor = MajorMinor(current) == MajorMinor(ModSdk.UnityVersion);
+            var sameMinor = MajorMinor(current) == MajorMinor(required);
             checks.Add(new MapCheck(sameMinor ? CheckSeverity.Warning : CheckSeverity.Error,
-                $"This project uses Unity {current}, Voice Haunt uses {ModSdk.UnityVersion}. " +
+                $"This project uses Unity {current}, Voice Haunt uses {required}. " +
                 (sameMinor ? "Use the same version to be safe." : "Maps built with another Unity version can't be loaded.")));
         }
 
