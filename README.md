@@ -23,7 +23,7 @@ Requires [Git](https://git-scm.com/) on your PATH. In **Window → Package Manag
 https://github.com/Wikkl-Works/Voice-Haunt-Modding-Tool.git
 ```
 
-Add `#v1.2.0` to the end to install a specific version.
+Add `#v1.3.0` to the end to install a specific version.
 
 ### From OpenUPM
 

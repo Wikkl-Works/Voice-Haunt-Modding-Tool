@@ -62,6 +62,7 @@ namespace VoiceHunt.Modding.EditorTools
             var checks = new List<MapCheck>();
 
             CheckUnityVersion(checks);
+            GraphicsSettingsCheck.Run(checks);
             CheckScene(scene, checks);
             CheckMapInfo(info, checks);
             CheckSpawnPoints(info, checks);

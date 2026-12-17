@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.3.0] - 2026-12-17
+
+- Build Map warns when the project's graphics settings don't match Voice Haunt's (BatchRendererGroup Variants set to Keep All, GPU Resident Drawer set to Instanced Drawing, Forward+ rendering path). With other settings, maps take longer to load and custom shaders can be invisible in game. **Match Voice Haunt** fixes them in one click; build the map again afterwards.
+- The SDK now depends on the Universal Render Pipeline (URP) 17.7.0, which Voice Haunt uses.
+
 ## [1.2.0] - 2026-12-16
 
 - Maps are now built with **Unity 6000.7.0f1**, the version Voice Haunt uses. Maps built with 6000.3 can't be loaded anymore: rebuild them with 6000.7.0f1.
