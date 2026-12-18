@@ -22,6 +22,10 @@ namespace VoiceHunt.Modding
         [Min(2)] public int minPlayers = 2;
         [Min(2)] public int maxPlayers = 10;
 
+        [Header("Rules")]
+        [Tooltip("During the hiding phase, hunters can only see a few metres around them, so they can't watch where the hiders go. Turn it off to let hunters see the whole map while they wait.")]
+        public bool hunterBlindnessWhileHiding = true;
+
 #if UNITY_EDITOR
         private void Reset() => EnsureId();
         private void OnValidate() => EnsureId();
